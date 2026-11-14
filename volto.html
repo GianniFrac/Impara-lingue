@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Il mio insegnante</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* A sinistra il volto animato (con i punti da correggere), a destra i passi e i comandi; su telefono una colonna. */
+:root {
+  --carta: #eef1f6;
+  --foglio: #ffffff;
+  --inchiostro: #1b2433;
+  --tenue: #5b6577;
+  --linea: #d6dce6;
+  --accento: #2a56c0;
+  --accento-tenue: #e2e9fa;
+  --su-accento: #ffffff;
+  --giusto: #1d7244;
+  --attenzione: #9a5200;
+  --f-ui: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-testo: "Literata", "Noto Naskh Arabic", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --carta: #11151c; --foglio: #1a2029; --inchiostro: #e5e9f0; --tenue: #9aa4b5; --linea: #2d3542;
+    --accento: #86a6f4; --accento-tenue: #23304d; --su-accento: #0e1420; --giusto: #72d29b; --attenzione: #f0b45e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --carta: #11151c; --foglio: #1a2029; --inchiostro: #e5e9f0; --tenue: #9aa4b5; --linea: #2d3542;
+  --accento: #86a6f4; --accento-tenue: #23304d; --su-accento: #0e1420; --giusto: #72d29b; --attenzione: #f0b45e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--carta); color: var(--inchiostro); font: 16px/1.5 var(--f-ui);
+  padding-block: 20px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.contenitore { max-width: 1060px; margin: 0 auto; display: grid; gap: 16px; }
+h1 { margin: 0; font: 600 1.6rem/1.2 var(--f-testo); }
+.intro { margin: 4px 0 0; color: var(--tenue); max-width: 72ch; }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accento); outline-offset: 2px; }
+.griglia { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.volto-box {
+  background: var(--foglio); border: 1px solid var(--linea); border-radius: 18px; padding: 14px;
+  display: grid; place-items: center; min-height: 320px; min-width: 0;
+}
+.palco { position: relative; max-width: 100%; touch-action: none; }
+.palco canvas { display: block; max-width: 100%; height: auto; border-radius: 12px; }
+#strato { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.punto {
+  position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+  border: 3px solid #ffffff; background: rgba(42, 86, 192, .85); box-shadow: 0 1px 4px rgba(0,0,0,.5);
+  cursor: grab; touch-action: none; padding: 0;
+}
+.punto span {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 3px; white-space: nowrap;
+  font-size: .72rem; font-weight: 700; color: #ffffff; background: rgba(0,0,0,.55); padding: 0 5px; border-radius: 4px;
+}
+.vuoto { color: var(--tenue); text-align: center; max-width: 32ch; }
+.pannello { display: grid; gap: 14px; min-width: 0; }
+.passo { background: var(--foglio); border: 1px solid var(--linea); border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; }
+.passo h2 { margin: 0; font-size: 1rem; }
+.passo p { margin: 0; color: var(--tenue); font-size: .93rem; }
+.riga { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { border: 1px solid var(--linea); background: var(--foglio); border-radius: 10px; padding: 10px 16px; min-height: 46px; font-weight: 700; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--accento); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primario { background: var(--accento); border-color: var(--accento); color: var(--su-accento); }
+.btn[aria-pressed="true"] { background: var(--accento-tenue); border-color: var(--accento); }
+select { border: 1px solid var(--linea); background: var(--foglio); border-radius: 8px; padding: 8px 10px; min-height: 46px; }
+.stato { font-weight: 700; }
+.stato.ok { color: var(--giusto); }
+.stato.attenzione { color: var(--attenzione); }
+.fumetto { margin: 0; font: 1.1rem/1.45 var(--f-testo); min-height: 1.5em; }
+.privacy { font-size: .88rem; color: var(--tenue); margin: 0; }
+@media (max-width: 760px) { .griglia { grid-template-columns: 1fr; } }
+</style>
+
+<div class="contenitore">
+  <header>
+    <h1>Il mio insegnante</h1>
+    <p class="intro">Carica la foto di un volto: il programma lo anima, lo fa parlare e gli fa fare le espressioni degli esercizi. È una prova: se ti convince, la stessa funzione entra nell'app.</p>
+  </header>
+
+  <div class="griglia">
+    <div class="volto-box">
+      <div class="palco" id="palco" hidden>
+        <canvas id="gl"></canvas>
+        <canvas id="bocca"></canvas>
+        <div id="punti"></div>
+      </div>
+      <p class="vuoto" id="vuoto">Qui comparirà il volto animato.</p>
+    </div>
+
+    <div class="pannello">
+      <section class="passo">
+        <h2>1. La foto</h2>
+        <p>Viso di fronte, ben illuminato, bocca chiusa, occhi aperti verso l'obiettivo.</p>
+        <div class="riga">
+          <button class="btn primario" id="btn-foto">Scegli una foto...</button>
+          <button class="btn" id="btn-scatta">Scatta una foto</button>
+          <input type="file" id="file-foto" accept="image/*" hidden>
+          <input type="file" id="file-scatta" accept="image/*" capture="user" hidden>
+        </div>
+        <p class="stato" id="stato" role="status"></p>
+      </section>
+
+      <section class="passo">
+        <h2>2. I punti del volto</h2>
+        <p>Il programma li cerca da solo. Se uno è fuori posto, trascinalo sul punto giusto: centro degli occhi, angoli della bocca, labbro di sopra e di sotto, mento.</p>
+        <div class="riga">
+          <button class="btn" id="btn-punti" aria-pressed="false" disabled>Correggi i punti</button>
+          <button class="btn" id="btn-ricerca" disabled>Cerca di nuovo</button>
+        </div>
+      </section>
+
+      <section class="passo">
+        <h2>3. Prova le espressioni</h2>
+        <div class="riga">
+          <select id="sel-lingua" aria-label="Lingua">
+            <option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option>
+            <option value="es">Español</option><option value="de">Deutsch</option><option value="ar">العربية</option>
+          </select>
+          <button class="btn primario" id="btn-parla" disabled>Parla</button>
+        </div>
+        <div class="riga">
+          <button class="btn" id="btn-attesa" disabled>Attesa</button>
+          <button class="btn" id="btn-giusto" disabled>Giusto</button>
+          <button class="btn" id="btn-sbagliato" disabled>Sbagliato</button>
+          <button class="btn" id="btn-riposo" disabled>Riposo</button>
+        </div>
+        <p class="fumetto" id="fumetto" aria-live="polite"></p>
+      </section>
+
+      <p class="privacy">La foto resta su questo dispositivo, in questo browser: non viene inviata a nessuno. Per riconoscere il volto il browser scarica una volta il programma di riconoscimento, poi lavora da solo.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- frasi di prova
+const FRASI = {
+  it: { locale: "it-IT", parla: "Ciao! Oggi impariamo insieme. Ripeti dopo di me.", giusto: "Bravo, perfetto!", sbagliato: "Mmm, non proprio. Riprova!" },
+  en: { locale: "en-GB", parla: "Hello! Today we're learning together. Repeat after me.", giusto: "Well done, that's perfect!", sbagliato: "Hmm, not quite. Try again!" },
+  fr: { locale: "fr-FR", parla: "Bonjour ! Aujourd'hui, on apprend ensemble. Répète après moi.", giusto: "Bravo, c'est parfait !", sbagliato: "Hum, pas tout à fait. Essaie encore !" },
+  es: { locale: "es-ES", parla: "¡Hola! Hoy aprendemos juntos. Repite después de mí.", giusto: "¡Muy bien, perfecto!", sbagliato: "Mmm, no del todo. ¡Inténtalo otra vez!" },
+  de: { locale: "de-DE", parla: "Hallo! Heute lernen wir zusammen. Sprich mir nach.", giusto: "Sehr gut, perfekt!", sbagliato: "Hm, nicht ganz. Versuch es noch einmal!" },
+  ar: { locale: "ar-SA", parla: "مرحبا! اليوم نتعلم معًا. كرّر بعدي.", giusto: "أحسنت، ممتاز!", sbagliato: "ليس تمامًا. حاول مرة أخرى!" },
+};
+
+// ---------------------------------------------------------------- punti chiave del volto
+// Sette punti bastano a ricostruire occhi, palpebre, sopracciglia, bocca e mento.
+const NOMI_PUNTI = { occhioS: "occhio", occhioD: "occhio", boccaS: "bocca", boccaD: "bocca", labbroSu: "labbro", labbroGiu: "labbro", mento: "mento" };
+let img = null, W = 0, H = 0;
+let punti = null;          // {occhioS:{x,y}, ...} in pixel dell'immagine
+let palpebre = null;       // distanza misurata tra le palpebre (se il riconoscimento l'ha trovata)
+
+const $ = (id) => document.getElementById(id);
+const stato = (testo, tipo = "") => { const s = $("stato"); s.textContent = testo; s.className = "stato " + tipo; };
+
+// ---------------------------------------------------------------- WebGL: la foto deformata da una griglia
+const gl = $("gl").getContext("webgl", { premultipliedAlpha: false, preserveDrawingBuffer: true });
+let programma, bufPos, bufTex, bufIdx, nIdx, griglia = null, pesi = null, controlli = [];
+const GX = 56, GY = 68;
+
+function preparaGL() {
+  const vs = `attribute vec2 aPos; attribute vec2 aTex; uniform vec2 uSize; varying vec2 vTex;
+    void main(){ vec2 p = aPos / uSize * 2.0 - 1.0; gl_Position = vec4(p.x, -p.y, 0.0, 1.0); vTex = aTex; }`;
+  const fs = `precision mediump float; varying vec2 vTex; uniform sampler2D uImg; void main(){ gl_FragColor = texture2D(uImg, vTex); }`;
+  const comp = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  programma = gl.createProgram();
+  gl.attachShader(programma, comp(gl.VERTEX_SHADER, vs));
+  gl.attachShader(programma, comp(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(programma);
+  gl.useProgram(programma);
+  bufPos = gl.createBuffer(); bufTex = gl.createBuffer(); bufIdx = gl.createBuffer();
+}
+
+function caricaTexture() {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+}
+
+function preparaGriglia() {
+  const pos = [], tex = [], idx = [];
+  for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
+    pos.push(i / GX * W, j / GY * H);
+    tex.push(i / GX, j / GY);
+  }
+  for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+    const a = j * (GX + 1) + i, b = a + 1, c = a + GX + 1, d = c + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  griglia = new Float32Array(pos);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufTex); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(tex), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  nIdx = idx.length;
+}
+
+// ---------------------------------------------------------------- geometria del volto e punti di controllo
+const add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k });
+const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+let geo = null;
+
+function calcolaGeometria() {
+  const p = punti;
+  const s = dist(p.occhioS, p.occhioD);                        // distanza tra gli occhi: l'unità di misura
+  const u = { x: (p.occhioD.x - p.occhioS.x) / s, y: (p.occhioD.y - p.occhioS.y) / s };
+  const v = { x: -u.y, y: u.x };                                  // verso il basso
+  const fessura = palpebre || 0.11 * s;
+  const g = { s, u, v, fessura };
+  for (const [lato, occhio, verso] of [["S", p.occhioS, -1], ["D", p.occhioD, 1]]) {
+    const su = add(occhio, v, -fessura * 0.55), giu = add(occhio, v, fessura * 0.45);
+    g["palpSu" + lato] = su;
+    g["palpSuI" + lato] = add(su, u, -verso * 0.09 * s);
+    g["palpSuE" + lato] = add(su, u, verso * 0.09 * s);
+    g["palpGiu" + lato] = giu;
+    const cs = add(occhio, v, -0.3 * s);
+    g["ciglioI" + lato] = add(cs, u, -verso * 0.17 * s);
+    g["ciglioM" + lato] = cs;
+    g["ciglioE" + lato] = add(add(cs, u, verso * 0.17 * s), v, 0.03 * s);
+    g["guancia" + lato] = add(lerp(occhio, lato === "S" ? p.boccaS : p.boccaD, 0.55), u, verso * 0.12 * s);
+  }
+  g.boccaS = p.boccaS; g.boccaD = p.boccaD;
+  g.centro = lerp(p.boccaS, p.boccaD, 0.5);
+  g.labbroSu = p.labbroSu; g.labbroGiu = p.labbroGiu; g.mento = p.mento;
+  g.latoGiuS = lerp(lerp(p.boccaS, p.boccaD, 0.25), p.labbroGiu, 0.6);
+  g.latoGiuD = lerp(lerp(p.boccaS, p.boccaD, 0.75), p.labbroGiu, 0.6);
+  geo = g;
+  // punti di controllo: [nome, raggio di influenza (× distanza occhi)]
+  controlli = [
+    ["palpSuS", .06], ["palpSuIS", .045], ["palpSuES", .045], ["palpGiuS", .045],
+    ["palpSuD", .06], ["palpSuID", .045], ["palpSuED", .045], ["palpGiuD", .045],
+    ["ciglioIS", .08], ["ciglioMS", .08], ["ciglioES", .08], ["ciglioID", .08], ["ciglioMD", .08], ["ciglioED", .08],
+    ["boccaS", .1], ["boccaD", .1], ["centro", .06], ["labbroSu", .07], ["labbroGiu", .09],
+    ["latoGiuS", .07], ["latoGiuD", .07], ["mento", .28], ["guanciaS", .14], ["guanciaD", .14],
+  ];
+  // pesi: quanto ogni nodo della griglia segue ogni punto di controllo (gaussiana)
+  const n = griglia.length / 2;
+  pesi = new Float32Array(n * controlli.length);
+  for (let k = 0; k < n; k++) {
+    const x = griglia[2 * k], y = griglia[2 * k + 1];
+    controlli.forEach(([nome, r], c) => {
+      const q = geo[nome], sig = r * s;
+      const d2 = (x - q.x) ** 2 + (y - q.y) ** 2;
+      pesi[k * controlli.length + c] = d2 > 9 * sig * sig ? 0 : Math.exp(-d2 / (2 * sig * sig));
+    });
+  }
+}
+
+// ---------------------------------------------------------------- espressioni
+const E = { apertura: 0, chiusura: 0, sorriso: 0, broncio: 0, attesa: 0 };
+const O = { apertura: 0, sorriso: 0, broncio: 0, attesa: 0 };
+let parlando = false, prossimaSillaba = 0, battito = 0, prossimoBattito = performance.now() + 2000;
+
+function spostamenti() {
+  const { s, u, v, fessura } = geo;
+  const m = {};
+  const metti = (nome, du, dv) => { m[nome] = { x: u.x * du + v.x * dv, y: u.y * du + v.y * dv }; };
+  const a = E.apertura, b = E.chiusura, sor = E.sorriso, br = E.broncio, at = E.attesa;
+  for (const [L, verso] of [["S", -1], ["D", 1]]) {
+    // palpebra: si chiude (battito), si stringe un po' nel sorriso, si apre nell'attesa
+    const giu = fessura * (b * 1.0 + sor * 0.18) - at * 0.02 * s;
+    metti("palpSu" + L, 0, giu);
+    metti("palpSuI" + L, 0, giu * 0.75);
+    metti("palpSuE" + L, 0, giu * 0.75);
+    metti("palpGiu" + L, 0, -fessura * (sor * 0.25 + b * 0.15));
+    // sopracciglia: su nell'attesa, giù e verso il centro nel broncio
+    metti("ciglioI" + L, -verso * br * 0.035 * s, -at * 0.06 * s + br * 0.08 * s - sor * 0.01 * s);
+    metti("ciglioM" + L, 0, -at * 0.065 * s + br * 0.025 * s);
+    metti("ciglioE" + L, 0, -at * 0.05 * s - br * 0.01 * s);
+    metti("guancia" + L, verso * sor * 0.01 * s, -sor * 0.06 * s);
+    // angoli della bocca: in fuori e su (sorriso), giù (broncio), un po' dentro quando parla
+    metti("bocca" + L, verso * (sor * 0.06 * s - a * 0.02 * s), -sor * 0.1 * s + br * 0.08 * s);
+    metti("latoGiu" + L, 0, a * 0.13 * s - br * 0.01 * s + sor * 0.01 * s);
+  }
+  metti("centro", 0, -a * 0.025 * s);
+  metti("labbroSu", 0, -a * 0.02 * s - br * 0.01 * s);
+  metti("labbroGiu", 0, a * 0.2 * s - br * 0.03 * s);
+  metti("mento", 0, a * 0.13 * s);
+  return m;
+}
+
+function disegna() {
+  const m = spostamenti();
+  const n = griglia.length / 2, nc = controlli.length;
+  const dx = new Float32Array(nc), dy = new Float32Array(nc);
+  controlli.forEach(([nome], c) => { dx[c] = m[nome].x; dy[c] = m[nome].y; });
+  const pos = new Float32Array(griglia.length);
+  for (let k = 0; k < n; k++) {
+    let sx = 0, sy = 0;
+    const base = k * nc;
+    for (let c = 0; c < nc; c++) { const w = pesi[base + c]; if (w) { sx += w * dx[c]; sy += w * dy[c]; } }
+    pos[2 * k] = griglia[2 * k] + sx; pos[2 * k + 1] = griglia[2 * k + 1] + sy;
+  }
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform2f(gl.getUniformLocation(programma, "uSize"), W, H);
+  const aPos = gl.getAttribLocation(programma, "aPos"), aTex = gl.getAttribLocation(programma, "aTex");
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufTex);
+  gl.enableVertexAttribArray(aTex); gl.vertexAttribPointer(aTex, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufIdx);
+  gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+  disegnaBocca(m);
+}
+
+// interno della bocca: si vede quando le labbra si separano
+function disegnaBocca(m) {
+  const c = $("bocca").getContext("2d");
+  c.clearRect(0, 0, W, H);
+  const { s, v } = geo;
+  const sposta = (nome) => add(geo[nome], m[nome]);
+  const S = sposta("boccaS"), D = sposta("boccaD");
+  const su = add(geo.centro, m.centro), giu = add(geo.centro, { x: m.labbroGiu.x * 0.85, y: m.labbroGiu.y * 0.85 });
+  // si apre solo se il labbro di sotto scende rispetto a quello di sopra (non nel broncio)
+  const apertura = (giu.x - su.x) * v.x + (giu.y - su.y) * v.y;
+  if (apertura < 0.012 * s) return;
+  c.save();
+  c.filter = "blur(0.7px)";
+  c.beginPath();
+  c.moveTo(S.x, S.y);
+  c.quadraticCurveTo(su.x * 2 - (S.x + D.x) / 2, su.y * 2 - (S.y + D.y) / 2, D.x, D.y);
+  c.quadraticCurveTo(giu.x * 2 - (S.x + D.x) / 2, giu.y * 2 - (S.y + D.y) / 2, S.x, S.y);
+  c.closePath();
+  const fondo = c.createRadialGradient(su.x, (su.y + giu.y) / 2, 1, su.x, (su.y + giu.y) / 2, dist(S, D) / 2);
+  fondo.addColorStop(0, "#2a0a0c"); fondo.addColorStop(1, "#4a1a1c");
+  c.fillStyle = fondo;
+  c.fill();
+  c.clip();
+  // denti di sopra e lingua in basso, appena accennati
+  c.fillStyle = "rgba(236, 228, 220, 0.92)";
+  c.beginPath();
+  c.ellipse(su.x, su.y - 0.005 * s, dist(S, D) * 0.33, Math.min(apertura * 0.32, 0.045 * s), 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = "rgba(196, 92, 104, 0.85)";
+  c.beginPath();
+  c.ellipse(giu.x, giu.y + apertura * 0.05, dist(S, D) * 0.28, apertura * 0.28, 0, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
+
+function anima(t) {
+  if (geo) {
+    if (parlando && t > prossimaSillaba) { O.apertura = 0.25 + Math.random() * 0.75; prossimaSillaba = t + 90 + Math.random() * 80; }
+    else if (!parlando) O.apertura = 0;
+    E.apertura += (O.apertura - E.apertura) * 0.4;
+    for (const k of ["sorriso", "broncio", "attesa"]) E[k] += (O[k] - E[k]) * 0.12;
+    if (t > prossimoBattito) { battito = t; prossimoBattito = t + 2200 + Math.random() * 3800; }
+    const dt = t - battito;
+    E.chiusura = dt < 80 ? dt / 80 : dt < 170 ? 1 - (dt - 80) / 90 : 0;
+    disegna();
+  }
+  requestAnimationFrame(anima);
+}
+
+function espressione(nome) {
+  O.sorriso = nome === "giusto" ? 1 : nome === "parla" ? 0.15 : 0;
+  O.broncio = nome === "sbagliato" ? 1 : 0;
+  O.attesa = nome === "attesa" ? 1 : 0;
+}
+
+// ---------------------------------------------------------------- voce
+let voci = [];
+const caricaVoci = () => { try { voci = speechSynthesis.getVoices(); } catch (e) { voci = []; } };
+if ("speechSynthesis" in window) { caricaVoci(); speechSynthesis.onvoiceschanged = caricaVoci; }
+let timerFine = null;
+function parla(testo, locale, dopo) {
+  $("fumetto").textContent = testo;
+  $("fumetto").dir = locale.startsWith("ar") ? "rtl" : "ltr";
+  try { speechSynthesis.cancel(); } catch (e) { /* niente voce */ }
+  clearTimeout(timerFine);
+  parlando = true;
+  espressione(dopo || "parla");
+  const fine = () => { clearTimeout(timerFine); parlando = false; setTimeout(() => espressione("riposo"), dopo ? 1800 : 300); };
+  const voce = voci.find((x) => x.lang.replace("_", "-") === locale) || voci.find((x) => x.lang.startsWith(locale.slice(0, 2)));
+  if (voce) {
+    const u = new SpeechSynthesisUtterance(testo);
+    u.voice = voce; u.lang = voce.lang; u.rate = 0.95;
+    u.onend = fine; u.onerror = fine;
+    u.onboundary = () => { O.apertura = 1; prossimaSillaba = performance.now() + 90; };
+    speechSynthesis.speak(u);
+    timerFine = setTimeout(fine, 5000 + testo.length * 90);
+  } else timerFine = setTimeout(fine, 900 + testo.length * 70);
+}
+
+// ---------------------------------------------------------------- riconoscimento del volto (sul dispositivo)
+const BASE_MP = "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/";
+let faceMesh = null;
+function caricaScript(src) {
+  return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+}
+async function trovaVolto() {
+  if (!faceMesh) {
+    await caricaScript(BASE_MP + "face_mesh.js");
+    faceMesh = new FaceMesh({ locateFile: (f) => BASE_MP + f });
+    faceMesh.setOptions({ maxNumFaces: 1, refineLandmarks: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5, selfieMode: false });
+    await faceMesh.initialize();
+  }
+  const risultato = await new Promise((ok, ko) => {
+    const limite = setTimeout(() => ko(new Error("tempo scaduto")), 25000);
+    faceMesh.onResults((r) => { clearTimeout(limite); ok(r); });
+    faceMesh.send({ image: img }).catch(ko);
+  });
+  const lm = risultato.multiFaceLandmarks && risultato.multiFaceLandmarks[0];
+  if (!lm) return null;
+  const P = (i) => ({ x: lm[i].x * W, y: lm[i].y * H });
+  const media = (...ii) => { const q = ii.map(P); return { x: q.reduce((a, b) => a + b.x, 0) / q.length, y: q.reduce((a, b) => a + b.y, 0) / q.length }; };
+  palpebre = (dist(P(159), P(145)) + dist(P(386), P(374))) / 2;
+  return {
+    occhioS: media(33, 133, 159, 145), occhioD: media(362, 263, 386, 374),
+    boccaS: P(61), boccaD: P(291), labbroSu: P(0), labbroGiu: P(17), mento: P(152),
+  };
+}
+// posizione di partenza dei punti se il volto non viene riconosciuto (volto centrato)
+function puntiPredefiniti() {
+  const cx = W / 2, l = Math.min(W, H);
+  return {
+    occhioS: { x: cx - 0.13 * l, y: 0.4 * H }, occhioD: { x: cx + 0.13 * l, y: 0.4 * H },
+    boccaS: { x: cx - 0.09 * l, y: 0.62 * H }, boccaD: { x: cx + 0.09 * l, y: 0.62 * H },
+    labbroSu: { x: cx, y: 0.6 * H }, labbroGiu: { x: cx, y: 0.65 * H }, mento: { x: cx, y: 0.75 * H },
+  };
+}
+
+// ---------------------------------------------------------------- punti trascinabili
+function mostraPunti(si) {
+  const box = $("punti");
+  box.replaceChildren();
+  $("btn-punti").setAttribute("aria-pressed", String(si));
+  if (!si) return;
+  for (const nome of Object.keys(NOMI_PUNTI)) {
+    const b = document.createElement("button");
+    b.className = "punto"; b.type = "button"; b.setAttribute("aria-label", NOMI_PUNTI[nome]);
+    const etichetta = document.createElement("span"); etichetta.textContent = NOMI_PUNTI[nome];
+    b.appendChild(etichetta);
+    const metti = () => { b.style.left = (punti[nome].x / W * 100) + "%"; b.style.top = (punti[nome].y / H * 100) + "%"; };
+    metti();
+    b.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); b.setPointerCapture(e.pointerId);
+      const muovi = (ev) => {
+        const r = $("gl").getBoundingClientRect();
+        punti[nome] = { x: Math.max(0, Math.min(W, (ev.clientX - r.left) / r.width * W)), y: Math.max(0, Math.min(H, (ev.clientY - r.top) / r.height * H)) };
+        metti();
+      };
+      const lascia = () => {
+        b.removeEventListener("pointermove", muovi); b.removeEventListener("pointerup", lascia);
+        if (nome.startsWith("occhio")) palpebre = null;      // le palpebre si stimano di nuovo dai nuovi punti
+        calcolaGeometria(); salva();
+      };
+      b.addEventListener("pointermove", muovi); b.addEventListener("pointerup", lascia);
+    });
+    box.appendChild(b);
+  }
+}
+
+// ---------------------------------------------------------------- caricamento della foto
+async function usaFoto(sorgente, puntiSalvati) {
+  const im = new Image();
+  await new Promise((ok, ko) => { im.onload = ok; im.onerror = ko; im.src = sorgente; });
+  // ridimensionata: basta e avanza per l'animazione
+  const scala = Math.min(1, 560 / Math.max(im.width, im.height));
+  W = Math.round(im.width * scala); H = Math.round(im.height * scala);
+  const tela = document.createElement("canvas"); tela.width = W; tela.height = H;
+  tela.getContext("2d").drawImage(im, 0, 0, W, H);
+  img = tela;
+  for (const id of ["gl", "bocca"]) { $(id).width = W; $(id).height = H; }
+  $("bocca").style.position = "absolute"; $("bocca").style.inset = "0"; $("bocca").style.width = "100%"; $("bocca").style.height = "100%";
+  $("palco").hidden = false; $("vuoto").hidden = true;
+  caricaTexture(); preparaGriglia();
+  document.querySelectorAll("button:disabled").forEach((b) => { b.disabled = false; });
+  if (puntiSalvati) {
+    punti = puntiSalvati.punti; palpebre = puntiSalvati.palpebre || null;
+    calcolaGeometria();
+    stato("Volto pronto.", "ok");
+    return;
+  }
+  punti = puntiPredefiniti(); palpebre = null; calcolaGeometria();
+  await ricerca();
+}
+async function ricerca() {
+  stato("Cerco il volto nella foto...");
+  try {
+    const trovati = await trovaVolto();
+    if (trovati) { punti = trovati; calcolaGeometria(); salva(); stato("Volto trovato. Controlla i punti con «Correggi i punti».", "ok"); mostraPunti(false); return; }
+    stato("Non ho trovato un volto: metti tu i punti con il dito o il mouse.", "attenzione");
+  } catch (e) {
+    stato("Il riconoscimento automatico non è disponibile qui: metti tu i punti con il dito o il mouse.", "attenzione");
+  }
+  mostraPunti(true);
+  salva();
+}
+function salva() {
+  try {
+    localStorage.setItem("mio_insegnante", JSON.stringify({ foto: img.toDataURL("image/jpeg", 0.88), punti, palpebre }));
+  } catch (e) { /* spazio non disponibile: resta solo per questa visita */ }
+}
+function leggiFile(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => usaFoto(r.result).catch(() => stato("Non riesco ad aprire questa immagine.", "attenzione"));
+  r.readAsDataURL(file);
+}
+
+// ---------------------------------------------------------------- comandi
+$("btn-foto").onclick = () => $("file-foto").click();
+$("btn-scatta").onclick = () => $("file-scatta").click();
+$("file-foto").onchange = (e) => { leggiFile(e.target.files[0]); e.target.value = ""; };
+$("file-scatta").onchange = (e) => { leggiFile(e.target.files[0]); e.target.value = ""; };
+$("btn-punti").onclick = () => mostraPunti($("btn-punti").getAttribute("aria-pressed") !== "true");
+$("btn-ricerca").onclick = () => ricerca();
+const lingua = () => FRASI[$("sel-lingua").value];
+$("btn-parla").onclick = () => parla(lingua().parla, lingua().locale);
+$("btn-giusto").onclick = () => parla(lingua().giusto, lingua().locale, "giusto");
+$("btn-sbagliato").onclick = () => parla(lingua().sbagliato, lingua().locale, "sbagliato");
+$("btn-attesa").onclick = () => { try { speechSynthesis.cancel(); } catch (e) { /* niente */ } parlando = false; espressione("attesa"); $("fumetto").textContent = "… in attesa della tua risposta"; };
+$("btn-riposo").onclick = () => { try { speechSynthesis.cancel(); } catch (e) { /* niente */ } parlando = false; espressione("riposo"); $("fumetto").textContent = ""; };
+
+if (!gl) {
+  stato("Questo browser non riesce ad animare la foto (manca WebGL).", "attenzione");
+} else {
+  preparaGL();
+  requestAnimationFrame(anima);
+  try {
+    const salvato = JSON.parse(localStorage.getItem("mio_insegnante") || "null");
+    if (salvato && salvato.foto) usaFoto(salvato.foto, salvato);
+  } catch (e) { /* niente di salvato */ }
+}
+</script>
+
+</body>
+</html>
