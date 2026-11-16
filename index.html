@@ -2413,9 +2413,9 @@ class App {
     const selMadre = el("select", { id: "sel-madre", onchange: (e) => this.cambiaMadre(e.target.value) },
       CODICI_LINGUE.map((c) => el("option", { value: c, selected: c === this.madre }, ENDONIMI[c])));
     if (this.lingua === this.madre) this.lingua = this.madre === "en" ? "it" : "en";
-    const selLingua = el("select", { id: "sel-lingua", onchange: (e) => { this.lingua = e.target.value; this.ricordaLingue(); this.aggiornaInfo(); } },
+    const selLingua = el("select", { id: "sel-lingua", onchange: (e) => { this.lingua = e.target.value; this.livello = this.livelloRicordato(this.livello); this.ricordaLingue(); this.aggiornaInfo(); } },
       opzioniLingue(this.madre, this.lingua));
-    const selLivello = el("select", { id: "sel-livello", onchange: (e) => { this.livello = +e.target.value; this.aggiornaInfo(); } });
+    const selLivello = el("select", { id: "sel-livello", onchange: (e) => { this.livello = +e.target.value; this.ricordaLingue(); this.aggiornaInfo(); } });
     const quante = el("input", { id: "num-quante", type: "number", min: "3", max: "100", value: String(this.quante), inputmode: "numeric",
       oninput: (e) => { this.quante = Math.max(1, +e.target.value || 10); this.aggiornaNotaFrasi(); },
       onchange: () => this.ricordaLingue() });
@@ -2533,14 +2533,23 @@ class App {
   caricaPreferenze() {
     const p = (this.utente && this.utenti.utenti[this.utente] && this.utenti.utenti[this.utente].preferenze) || {};
     this.quante = p.frasi || +archivio.impostazioni.frasi_minime || 10;
+    this.livello = this.livelloRicordato(1);
     this.mostraTesto = p.testo !== undefined ? p.testo : true;
     this.istruzioniVoce = p.istruzioni !== undefined ? p.istruzioni : true;
+  }
+  // livello a cui il partecipante era arrivato con la lingua che sta imparando
+  livelloRicordato(predefinito) {
+    const u = this.utente && this.utenti.utenti[this.utente];
+    const livelli = (u && u.preferenze && u.preferenze.livelli) || {};
+    const l = livelli[this.chiave(this.lingua)];
+    return LIVELLI.some(([v]) => v === l) ? l : predefinito;
   }
   ricordaLingue() {
     if (!this.utente) return;
     const u = this.datiUtente();
     u.madre = this.madre; u.lingua = this.lingua;
-    u.preferenze = { frasi: this.quante, testo: this.mostraTesto, istruzioni: this.istruzioniVoce };
+    const livelli = Object.assign({}, (u.preferenze && u.preferenze.livelli) || {}, { [this.chiave(this.lingua)]: this.livello });
+    u.preferenze = { frasi: this.quante, testo: this.mostraTesto, istruzioni: this.istruzioniVoce, livelli };
     this.utenti.ultimo = this.utente;
     this.salva();
   }
