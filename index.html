@@ -2279,9 +2279,7 @@ class App {
     this.madre = (this.utente && this.utenti.utenti[this.utente].madre) || "it";
     this.lingua = (this.utente && this.utenti.utenti[this.utente].lingua) || (this.madre === "en" ? "it" : "en");
     this.livello = 1;
-    this.quante = 10;
-    this.mostraTesto = true;
-    this.istruzioniVoce = true;
+    this.caricaPreferenze();
     this.fonte = "frasi";
     this.lavoro = null;
     this.sessione = null;
@@ -2419,7 +2417,8 @@ class App {
       opzioniLingue(this.madre, this.lingua));
     const selLivello = el("select", { id: "sel-livello", onchange: (e) => { this.livello = +e.target.value; this.aggiornaInfo(); } });
     const quante = el("input", { id: "num-quante", type: "number", min: "3", max: "100", value: String(this.quante), inputmode: "numeric",
-      oninput: (e) => { this.quante = Math.max(1, +e.target.value || 10); this.aggiornaNotaFrasi(); } });
+      oninput: (e) => { this.quante = Math.max(1, +e.target.value || 10); this.aggiornaNotaFrasi(); },
+      onchange: () => this.ricordaLingue() });
 
     // la parte con le scelte scorre; la barra dei pulsanti resta sempre visibile in fondo
     s.append(
@@ -2439,9 +2438,9 @@ class App {
           el("p", { id: "desc-livello", class: "descrizione a-capo" }),
           el("div", { class: "spunte" },
             el("label", { class: "spunta" }, el("input", { type: "checkbox", id: "chk-testo", checked: this.mostraTesto,
-              onchange: (e) => { this.mostraTesto = e.target.checked; } }), T("Mostra il testo della frase")),
+              onchange: (e) => { this.mostraTesto = e.target.checked; this.ricordaLingue(); } }), T("Mostra il testo della frase")),
             el("label", { class: "spunta" }, el("input", { type: "checkbox", id: "chk-istruzioni", checked: this.istruzioniVoce,
-              onchange: (e) => { this.istruzioniVoce = e.target.checked; } }), T('Istruzioni a voce ("Bene!", "Riprova"...)'))),
+              onchange: (e) => { this.istruzioniVoce = e.target.checked; this.ricordaLingue(); } }), T('Istruzioni a voce ("Bene!", "Riprova"...)'))),
           this.costruisciFonti()),
         el("section", { class: "scheda stato-utente" },
           el("p", { id: "statistiche", class: "statistiche" }),
@@ -2530,10 +2529,18 @@ class App {
       : T("solo allenamento: per superare il livello ne servono almeno {minime}", { minime });
     n.className = "nota " + (valida ? "testo-giusto" : "testo-attenzione");
   }
+  // Ogni partecipante ritrova le sue scelte: frasi per sessione, testo visibile, istruzioni a voce
+  caricaPreferenze() {
+    const p = (this.utente && this.utenti.utenti[this.utente] && this.utenti.utenti[this.utente].preferenze) || {};
+    this.quante = p.frasi || +archivio.impostazioni.frasi_minime || 10;
+    this.mostraTesto = p.testo !== undefined ? p.testo : true;
+    this.istruzioniVoce = p.istruzioni !== undefined ? p.istruzioni : true;
+  }
   ricordaLingue() {
     if (!this.utente) return;
     const u = this.datiUtente();
     u.madre = this.madre; u.lingua = this.lingua;
+    u.preferenze = { frasi: this.quante, testo: this.mostraTesto, istruzioni: this.istruzioniVoce };
     this.utenti.ultimo = this.utente;
     this.salva();
   }
@@ -2544,6 +2551,7 @@ class App {
     this.madre = u.madre || this.madre;
     this.lingua = u.lingua && u.lingua !== this.madre ? u.lingua : (this.madre === "en" ? "it" : "en");
     this.utenti.ultimo = nome;
+    this.caricaPreferenze();
     this.salva();
     LINGUA_UI = this.madre;
     this.costruisci();
